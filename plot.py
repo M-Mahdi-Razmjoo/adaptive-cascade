@@ -86,12 +86,34 @@ for idx, (ax, (design, title, dur, folder, pref)) in enumerate(zip(axes, specs))
     ylo = min(float((bm[i0:] - bs[i0:]).min()), float((top_m[i0:] - top_s[i0:]).min()))
     yhi = max(float((bm[i0:] + bs[i0:]).max()), float((top_m[i0:] + top_s[i0:]).max()))
     pad = max(8.0, yhi - ylo)
-    ax.set_ylim(ylo - 0.08 * pad, yhi + 0.12 * pad)
+    ylo_plot = ylo - 0.08 * pad
+    yhi_plot = yhi + 0.18 * pad
+    ax.set_ylim(ylo_plot, yhi_plot)
     ax.set_xlim(0, dur)
     ax.set_title(title)
     ax.set_xlabel("Time (s)")
     if idx == 0:
         ax.set_ylabel("Mux coverage")
+
+    bf = float(bm[-1])
+    hit = np.where(top_m >= bf)[0]
+    if len(hit) > 0:
+        t_r = float(grid[hit[0]])
+        sp = dur / t_r
+        clr = "#C92A2A" if design == "boom" else "#D9480F"
+        ax.axhline(bf, color="#5C677D", lw=0.9, linestyle=":")
+        tx = max(dur * 0.12, min(dur * 0.58, t_r - dur * 0.18))
+        ty = ylo_plot + 0.82 * (yhi_plot - ylo_plot)
+        ax.annotate(
+            f"{sp:.2f}x",
+            xy=(t_r, bf),
+            xytext=(tx, ty),
+            arrowprops=dict(arrowstyle="->", color=clr, lw=1.2),
+            fontsize=9,
+            color=clr,
+            bbox=dict(boxstyle="round,pad=0.2", fc="white", ec=clr, lw=0.9, alpha=0.92),
+        )
+
     ax.legend(loc="lower right", frameon=False)
 
 plt.tight_layout()
@@ -167,7 +189,9 @@ ax1.set_ylabel("Mux coverage")
 xb = np.arange(2)
 w = 0.32
 ax2.bar(xb - w / 2, [59.91, 50.0], width=w, color="#5C677D", label="Cascade")
-ax2.bar(xb + w / 2, [25.86, 12.62], width=w, color="#D9480F", label="SANES")
+bars_bug = ax2.bar(xb + w / 2, [25.86, 12.62], width=w, color="#D9480F", label="SANES")
+for b, sp_txt in zip(bars_bug, ["2.32x", "3.96x"]):
+    ax2.text(b.get_x() + b.get_width() / 2, b.get_height() + 1.6, sp_txt, ha="center", fontsize=8.8, color="#D9480F")
 ax2.set_xticks(xb)
 ax2.set_xticklabels(["Rocket R1", "Kronos K3"])
 ax2.set_ylim(0, 68)
@@ -196,11 +220,13 @@ ax1.legend(loc="upper left", frameon=False)
 sp_cpus = ["Kronos", "VexRiscv", "Rocket", "BOOM"]
 sp_vals = [3.44, 2.97, 1.43, 1.07]
 xs = np.arange(len(sp_cpus))
-ax2.bar(xs, sp_vals, width=0.45, color="#D9480F")
+bars_sp = ax2.bar(xs, sp_vals, width=0.45, color="#D9480F")
+for b, v in zip(bars_sp, sp_vals):
+    ax2.text(b.get_x() + b.get_width() / 2, v + 0.08, f"{v:.2f}x", ha="center", fontsize=8.8, color="#D9480F")
 ax2.axhline(1.0, color="#5C677D", lw=1.1, linestyle="--")
 ax2.set_xticks(xs)
 ax2.set_xticklabels(sp_cpus)
-ax2.set_ylim(0, 3.9)
+ax2.set_ylim(0, 4.0)
 ax2.set_title("Speedup")
 ax2.set_ylabel("Speedup (x)")
 

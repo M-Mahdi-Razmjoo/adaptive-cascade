@@ -1,6 +1,6 @@
 # Adaptive Cascade
 
-Online distribution optimization and cross core transfer for the Cascade RISC V fuzzer.
+Online distribution optimization and cross core transfer built on top of the Cascade RISC V fuzzer repository by Flavien Solt.
 
 ## Overview
 
