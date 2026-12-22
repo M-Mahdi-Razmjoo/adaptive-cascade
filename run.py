@@ -46,7 +46,7 @@ def main():
     design = sys.argv[1] if len(sys.argv) > 1 else "vexriscv"
     duration = float(sys.argv[2]) if len(sys.argv) > 2 else 45.0
     workers = int(sys.argv[3]) if len(sys.argv) > 3 else 3
-    adaptive_method = sys.argv[4] if len(sys.argv) > 4 else "sanes"
+    adaptive_method = sys.argv[4] if len(sys.argv) > 4 else "mutate"
     seeds = [int(s) for s in sys.argv[5:]] if len(sys.argv) > 5 else [101, 202, 303]
 
     log_root = Path(__file__).resolve().parent / "logs"
@@ -54,7 +54,11 @@ def main():
         for method in ("baseline", adaptive_method):
             out_p = log_root / f"{design}_{method}_seed{seed}.jsonl"
             res = run_fuzzing(design, method, duration, seed, workers, out_p)
-            print(f"{design} {method} seed={seed} cov={res['final_cov']} evals={res['evals']}", flush=True)
+            print(
+                f"{design} {method} seed={seed} cov={res['final_cov']} "
+                f"evals={res['evals']} mut_disc={res['mut_discoveries']}",
+                flush=True,
+            )
 
 
 if __name__ == "__main__":
